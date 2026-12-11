@@ -15,8 +15,8 @@ import java.sql.SQLException;
 public class FocusService {
     private final FocusRepository focusRepository;
 
-    public FocusSession startSession(CreateFocusSessionDTO createFocusSessionDTO) throws SQLException {
-        return focusRepository.save(createFocusSessionDTO);
+    public FocusSession startSession(String userId, CreateFocusSessionDTO createFocusSessionDTO) throws SQLException {
+        return focusRepository.save(userId, createFocusSessionDTO);
     }
 
     public void completeSession(String id, String userId) throws SQLException {

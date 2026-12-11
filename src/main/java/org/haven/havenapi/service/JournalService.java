@@ -16,8 +16,8 @@ import java.util.List;
 public class JournalService {
     private final JournalRepository journalRepository;
 
-    public JournalEntry addNote(CreateJournalEntryDTO createJournalEntryDTO) throws SQLException {
-        return journalRepository.insert(createJournalEntryDTO);
+    public JournalEntry addNote(String userId, CreateJournalEntryDTO createJournalEntryDTO) throws SQLException {
+        return journalRepository.insert(userId, createJournalEntryDTO);
     }
 
     public List<JournalEntry> getDailyLog(String userId, LocalDate date) throws SQLException {

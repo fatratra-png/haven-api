@@ -22,14 +22,14 @@ public class JournalRepository {
         );
     }
 
-    public JournalEntry insert(CreateJournalEntryDTO insertRequest) {
+    public JournalEntry insert(String userId, CreateJournalEntryDTO insertRequest) {
         String insertQuery = "INSERT INTO journal_entries(user_id,content) " +
                 "VALUES(?,?)" +
                 "RETURNING id,user_id,content,time_stamp";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(insertQuery);
         ) {
-            ps.setString(1, insertRequest.userId());
+            ps.setString(1, userId);
             ps.setString(2, insertRequest.content());
 
             try (ResultSet rs = ps.executeQuery()) {

@@ -4,11 +4,18 @@ info:
   description: |
     Haven is a mental wellness API that provides mood tracking, journaling, focus sessions,
     and daily motivational quotes. Built with Spring Boot and PostgreSQL.
+
+    Authentication: `POST /api/users` returns a `token` once. Send it as
+    `Authorization: Bearer <token>` on every other `/api/**` call (quotes excepted).
+    The user is taken from the token; missing/unknown token → 401, another user's id → 403.
   version: 1.0.0
   contact:
     name: Haven API Support
   license:
     name: MIT
+
+security:
+  - bearerAuth: []
 
 servers:
   - url: http://localhost:8080
@@ -31,6 +38,7 @@ tags:
 paths:
   /health:
     get:
+      security: []
       tags: [Health]
       operationId: healthCheck
       summary: Health check
@@ -115,6 +123,7 @@ paths:
 
   /api/users:
     post:
+      security: []
       tags: [Users]
       operationId: createUser
       summary: Create user
@@ -127,11 +136,11 @@ paths:
               $ref: '#/components/schemas/CreateUserDTO'
       responses:
         '201':
-          description: User created successfully
+          description: User created successfully. The token is shown only here.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/CreatedUser'
 
   /api/moods:
     post:
@@ -157,15 +166,8 @@ paths:
       tags: [Moods]
       operationId: getMoodEntriesByDate
       summary: Get mood entries by date
-      description: Retrieves all mood entries for a user on a specific date.
+      description: Retrieves the authenticated user's mood entries on a specific date.
       parameters:
-        - name: userId
-          in: query
-          required: true
-          description: The user ID to filter mood entries by
-          schema:
-            type: string
-            example: H00001
         - name: date
           in: query
           required: true
@@ -208,15 +210,8 @@ paths:
       tags: [Journals]
       operationId: getJournalEntriesByDate
       summary: Get journal entries by date
-      description: Retrieves all journal entries for a user on a specific date.
+      description: Retrieves the authenticated user's journal entries on a specific date.
       parameters:
-        - name: userId
-          in: query
-          required: true
-          description: The user ID to filter journal entries by
-          schema:
-            type: string
-            example: H00001
         - name: date
           in: query
           required: true
@@ -269,12 +264,6 @@ paths:
           schema:
             type: string
             example: F00001
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CompleteFocusSessionDTO'
       responses:
         '204':
           description: Focus session completed successfully
@@ -288,6 +277,7 @@ paths:
 
   /api/quotes:
     get:
+      security: []
       tags: [Quotes]
       operationId: getTodaysQuote
       summary: Get today's quote
@@ -311,6 +301,7 @@ paths:
 
   /api/quotes/today:
     get:
+      security: []
       tags: [Quotes]
       operationId: getTodaysQuoteExplicit
       summary: Get today's quote (explicit path)
@@ -333,6 +324,12 @@ paths:
                 example: Quote service temporarily unavailable
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token returned by POST /api/users
+
   parameters:
     UserId:
       name: id
@@ -367,6 +364,18 @@ components:
         gender:
           $ref: '#/components/schemas/Gender'
       required: [id, username, age, gender]
+
+    CreatedUser:
+      type: object
+      description: The created user and their API token (returned only once)
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: Bearer token for the Authorization header
+          example: 3q2-7wEXAMPLEtokenVALUEdoNotUse0123456789abc
+      required: [user, token]
 
     Gender:
       type: string
@@ -445,10 +454,6 @@ components:
       type: object
       description: Request body for creating a mood entry
       properties:
-        userId:
-          type: string
-          description: The ID of the user recording the mood
-          example: H00001
         mood:
           $ref: '#/components/schemas/Mood'
         note:
@@ -456,7 +461,7 @@ components:
           nullable: true
           description: Optional note about the mood
           example: Feeling great after a morning walk
-      required: [userId, mood]
+      required: [mood]
 
     JournalEntry:
       type: object
@@ -486,15 +491,11 @@ components:
       type: object
       description: Request body for creating a journal entry
       properties:
-        userId:
-          type: string
-          description: The ID of the user creating the entry
-          example: H00001
         content:
           type: string
           description: The journal entry content
           example: Today was a productive day. I finished all my tasks early.
-      required: [userId, content]
+      required: [content]
 
     FocusSession:
       type: object
@@ -529,26 +530,12 @@ components:
       type: object
       description: Request body for starting a focus session
       properties:
-        userId:
-          type: string
-          description: The ID of the user starting the session
-          example: H00001
         duration:
           type: string
           format: duration
           description: Desired session duration in ISO-8601 duration format
           example: "PT20M"
-      required: [userId, duration]
-
-    CompleteFocusSessionDTO:
-      type: object
-      description: Request body for completing a focus session
-      properties:
-        userId:
-          type: string
-          description: The ID of the user completing the session
-          example: H00001
-      required: [userId]
+      required: [duration]
 
     Quote:
       type: object
