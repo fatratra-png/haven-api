@@ -53,7 +53,7 @@ public class JournalRepository {
             ps.setDate(2, Date.valueOf(date));
             try (ResultSet rs = ps.executeQuery()) {
                 List<JournalEntry> entries = new ArrayList<>();
-                if (rs.next()) {
+                while (rs.next()) {
                     entries.add(mapRow(rs));
                 }
                 return entries;
