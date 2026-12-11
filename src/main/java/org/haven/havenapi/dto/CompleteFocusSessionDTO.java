@@ -1,4 +1,6 @@
 package org.haven.havenapi.dto;
 
-public record CompleteFocusSessionDTO(String userId) {
+import jakarta.validation.constraints.NotBlank;
+
+public record CompleteFocusSessionDTO(@NotBlank String userId) {
 }

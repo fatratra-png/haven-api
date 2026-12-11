@@ -1,5 +1,6 @@
 package org.haven.havenapi.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.haven.havenapi.dto.CreateJournalEntryDTO;
 import org.haven.havenapi.model.JournalEntry;
@@ -23,7 +24,7 @@ public class JournalController {
     private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<JournalEntry> create(@RequestBody CreateJournalEntryDTO createJournalEntryDTO) throws SQLException {
+    public ResponseEntity<JournalEntry> create(@Valid @RequestBody CreateJournalEntryDTO createJournalEntryDTO) throws SQLException {
         return ResponseEntity.status(HttpStatus.CREATED).body(journalService.addNote(createJournalEntryDTO));
     }
 

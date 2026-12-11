@@ -1,5 +1,6 @@
 package org.haven.havenapi.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.haven.havenapi.dto.CreateMoodEntryDTO;
 import org.haven.havenapi.model.MoodEntry;
@@ -21,7 +22,7 @@ public class MoodController {
     private final MoodService moodService;
 
     @PostMapping
-    public ResponseEntity<MoodEntry> create(@RequestBody CreateMoodEntryDTO createMoodEntryDTO) throws SQLException {
+    public ResponseEntity<MoodEntry> create(@Valid @RequestBody CreateMoodEntryDTO createMoodEntryDTO) throws SQLException {
         return ResponseEntity.status(HttpStatus.CREATED).body(moodService.recordMood(createMoodEntryDTO));
     }
 
