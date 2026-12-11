@@ -1,5 +1,6 @@
 package org.haven.havenapi.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.haven.havenapi.dto.CreateUserDTO;
 import org.haven.havenapi.dto.UpdateUserDTO;
@@ -23,13 +24,13 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> create(@RequestBody CreateUserDTO createUserDTO) {
+    public ResponseEntity<User> create(@Valid @RequestBody CreateUserDTO createUserDTO) {
         User created = userService.createUser(createUserDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public User update(@PathVariable String id, @RequestBody UpdateUserDTO updateUserDTO) {
+    public User update(@PathVariable String id, @Valid @RequestBody UpdateUserDTO updateUserDTO) {
         return userService.updateUser(id, updateUserDTO);
     }
 

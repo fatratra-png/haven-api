@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import java.sql.SQLException;
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -19,6 +21,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DatabaseException.class)
     public ResponseEntity<String> handleDatabaseError(DatabaseException ex) {
+        // 23503 = foreign_key_violation: the userId in the request does not exist
+        if (ex.getCause() instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Unknown user");
+        }
         log.error("Database error", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("Internal server error");

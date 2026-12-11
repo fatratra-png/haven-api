@@ -1,6 +1,7 @@
 package org.haven.havenapi.controller;
 
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.haven.havenapi.dto.CompleteFocusSessionDTO;
 import org.haven.havenapi.dto.CreateFocusSessionDTO;
@@ -19,13 +20,13 @@ public class FocusController {
     private final FocusService focusService;
 
     @PostMapping
-    public ResponseEntity<FocusSession> start(@RequestBody CreateFocusSessionDTO createFocusSessionDTO) throws SQLException {
+    public ResponseEntity<FocusSession> start(@Valid @RequestBody CreateFocusSessionDTO createFocusSessionDTO) throws SQLException {
         return ResponseEntity.status(HttpStatus.CREATED).body(focusService.startSession(createFocusSessionDTO));
     }
 
     @PatchMapping
     public ResponseEntity<Void> complete(@PathVariable String id,
-                                         @RequestBody CompleteFocusSessionDTO completeFocusSessionDTO
+                                         @Valid @RequestBody CompleteFocusSessionDTO completeFocusSessionDTO
                                          ) throws SQLException {
         focusService.completeSession(id,completeFocusSessionDTO.userId());
         return ResponseEntity.noContent().build();

@@ -1,4 +1,6 @@
 package org.haven.havenapi.dto;
 
-public record CreateJournalEntryDTO(String userId, String content) {
+import jakarta.validation.constraints.NotBlank;
+
+public record CreateJournalEntryDTO(@NotBlank String userId, @NotBlank String content) {
 }
