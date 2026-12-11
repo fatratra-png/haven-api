@@ -23,7 +23,7 @@ public class FocusController {
         return ResponseEntity.status(HttpStatus.CREATED).body(focusService.startSession(createFocusSessionDTO));
     }
 
-    @PatchMapping
+    @PatchMapping("/{id}/complete")
     public ResponseEntity<Void> complete(@PathVariable String id,
                                          @RequestBody CompleteFocusSessionDTO completeFocusSessionDTO
                                          ) throws SQLException {
