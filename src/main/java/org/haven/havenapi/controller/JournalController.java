@@ -2,10 +2,10 @@ package org.haven.havenapi.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.haven.havenapi.config.AuthInterceptor;
 import org.haven.havenapi.dto.CreateJournalEntryDTO;
 import org.haven.havenapi.model.JournalEntry;
 import org.haven.havenapi.service.JournalService;
-import org.haven.havenapi.service.UserService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,15 +21,14 @@ import java.util.List;
 
 public class JournalController {
     private final JournalService journalService;
-    private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<JournalEntry> create(@Valid @RequestBody CreateJournalEntryDTO createJournalEntryDTO) throws SQLException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(journalService.addNote(createJournalEntryDTO));
+    public ResponseEntity<JournalEntry> create(@RequestAttribute(AuthInterceptor.USER_ID) String userId, @Valid @RequestBody CreateJournalEntryDTO createJournalEntryDTO) throws SQLException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(journalService.addNote(userId, createJournalEntryDTO));
     }
 
     @GetMapping
-    public List<JournalEntry> getByDate(@RequestParam String userId,
+    public List<JournalEntry> getByDate(@RequestAttribute(AuthInterceptor.USER_ID) String userId,
                                         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
     ) throws SQLException {
         return journalService.getDailyLog(userId, date);

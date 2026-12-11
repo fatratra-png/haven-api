@@ -28,14 +28,15 @@ public class UserRepository {
         );
     }
 
-    public User create(CreateUserDTO createRequest) {
-        String createQuery = "INSERT INTO users(user_name,age,gender) VALUES(?,?,?) RETURNING id,user_name,age,gender";
+    public User create(CreateUserDTO createRequest, String tokenHash) {
+        String createQuery = "INSERT INTO users(user_name,age,gender,token_hash) VALUES(?,?,?,?) RETURNING id,user_name,age,gender";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(createQuery);
         ) {
             ps.setString(1, createRequest.userName());
             ps.setInt(2, createRequest.age());
             ps.setString(3, createRequest.gender().name());
+            ps.setString(4, tokenHash);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -59,6 +60,20 @@ public class UserRepository {
             }
         } catch (SQLException e) {
             throw new DatabaseException("Error finding user with id: " + id, e);
+        }
+    }
+
+    public Optional<String> findIdByTokenHash(String tokenHash) {
+        String query = "SELECT id FROM users WHERE token_hash = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)
+        ) {
+            ps.setString(1, tokenHash);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(rs.getString("id")) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Error resolving auth token", e);
         }
     }
 

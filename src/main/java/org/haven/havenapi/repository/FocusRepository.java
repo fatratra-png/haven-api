@@ -25,7 +25,7 @@ public class FocusRepository {
         );
     }
 
-    public FocusSession save(CreateFocusSessionDTO saveRequest) throws SQLException {
+    public FocusSession save(String userId, CreateFocusSessionDTO saveRequest) throws SQLException {
         String saveQuery = "INSERT INTO focus_sessions(user_id,duration_seconds)" +
                 "VALUES(?,?)" +
                 "RETURNING id,user_id,duration_seconds,started_at,completed;";
@@ -33,7 +33,7 @@ public class FocusRepository {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(saveQuery)
         ) {
-            ps.setString(1, saveRequest.userId());
+            ps.setString(1, userId);
             ps.setInt(2, (int) saveRequest.duration().toSeconds());
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {

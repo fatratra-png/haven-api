@@ -16,8 +16,8 @@ import java.util.List;
 public class MoodService {
     private final MoodRepository moodRepository;
 
-    public MoodEntry recordMood(CreateMoodEntryDTO createMoodEntryDTO) throws SQLException {
-        return moodRepository.insert(createMoodEntryDTO);
+    public MoodEntry recordMood(String userId, CreateMoodEntryDTO createMoodEntryDTO) throws SQLException {
+        return moodRepository.insert(userId, createMoodEntryDTO);
     }
 
     public List<MoodEntry> getDailyHistory(String userId, LocalDate date) throws SQLException {
