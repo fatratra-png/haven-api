@@ -31,13 +31,6 @@ public class GlobalExceptionHandler {
                 .body("Quote service temporarily unavailable");
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> handleUnexpected(Exception ex) {
-        log.error("Unexpected error", ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Unexcepted error");
-    }
-
     @ExceptionHandler(FocusSessionNotFoundException.class)
     public ResponseEntity<String> handleFocusSessionNotFound(Exception ex) {
         log.error("Focus session not found", ex);
